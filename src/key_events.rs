@@ -15,7 +15,9 @@ fn data_stream() -> impl Sipper<Never, MainMessage> {
 
     sipper(async move |mut output| {
         let mut interval = tokio::time::interval(Duration::from_millis(100));
-        event_thread(evt_schan);
+        event_thread(move |record| {
+            evt_schan.send(DataMessage::EventRecord(record)).expect("Failed to send record message");
+        }).expect("Failed to listen to events");
 
         thread::spawn(move || -> () {
             data_thread(evt_rchan, state_schan);
