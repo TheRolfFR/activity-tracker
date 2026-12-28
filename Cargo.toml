@@ -43,3 +43,9 @@ sorted-vec = "0.8.10"
 [[bin]]
 name = "activity-tracker-app"
 path = "src/main.rs"
+
+[profile.release]
+debug = true
+
+[target.x86_64-unknown-linux-gnu]
+rustflags = ["-Clink-arg=-Wl,--no-rosegment"]

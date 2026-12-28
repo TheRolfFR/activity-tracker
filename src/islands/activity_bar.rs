@@ -33,9 +33,16 @@ mod color_shades {
 
             let mut shades = ColorShades::default();
 
-            for (i, arr_val) in shades.0.iter_mut().enumerate() {
-                let arr_position = arr_len * i / MAX_SHADES;
-                *arr_val = collected[arr_position];
+            if collected.len() > 0 {
+                for (i, arr_val) in shades.0.iter_mut().enumerate() {
+                    let arr_position = arr_len * i / MAX_SHADES;
+                    *arr_val = collected[arr_position];
+                }
+            } else
+            {
+                for arr_val in shades.0.iter_mut() {
+                    *arr_val = 0;
+                }
             }
 
             shades
