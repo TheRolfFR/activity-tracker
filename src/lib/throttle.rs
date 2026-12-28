@@ -12,7 +12,7 @@ pub struct Throttle {
 
 impl Throttle {
     /// Creates new Throttle
-    pub(crate) fn new(duration: Duration, executions: usize) -> Self {
+    pub fn new(duration: Duration, executions: usize) -> Self {
         return Self {
             duration,
             executions,
@@ -20,9 +20,9 @@ impl Throttle {
             count: 0usize
         }
     }
-    
+
     /// Updates and returns true if valid throttle
-    pub(crate) fn update(&mut self) -> bool {
+    pub fn update(&mut self) -> bool {
         let now = Instant::now();
 
         if now.duration_since(self.instant) < self.duration {

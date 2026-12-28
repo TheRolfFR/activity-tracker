@@ -235,7 +235,7 @@ impl MyApp {
                 self.activity_bar.set(
                     [click_samples, input_samples].concat()
                 );
-                dbg!(day_state);
+                // dbg!(day_state);
                 Task::none()
             }
         }
