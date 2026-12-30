@@ -1,12 +1,15 @@
-use std::{fs::File, path::PathBuf, io::Read};
+use std::path::PathBuf;
 
 use chrono::Utc;
 
-use crate::data::{records::DayRecord, state::ActivityState};
+use crate::data::state::ActivityState;
+use crate::data::activity::DayActivity;
+use crate::data::file::DayActivityFile;
 
-pub struct DayRecordFile;
+/// All activities loaded
+struct WeekStorage;
 
-impl DayRecordFile {
+impl WeekStorage {
     fn today_index() -> u32 {
         ActivityState::today_index()
     }
@@ -17,37 +20,25 @@ impl DayRecordFile {
         Self::path_activity_day(Self::today_index())
     }
 
-    pub fn load_activity_day(day: u32) -> Option<DayRecord> {
+    pub fn load_activity_day(day: u32) -> Option<DayActivityFile> {
         let path = Self::path_activity_day(day);
-        let file: Option<File> = File::open(path).ok();
 
-        file.and_then(|mut f| {
-            let mut buff = String::new();
-            f.read_to_string(&mut buff).unwrap();
-
-            match serde_json::from_str::<DayRecord>(&buff) {
-                Ok(val) => Some(val),
-                Err(err) => {
-                    eprintln!("{}", &buff);
-                    eprintln!("{err}");
-                    panic!("Panicked while loading {day} activity");
-                }
-            }
-        }).and_then(|day_record| {
-            if Utc::now().signed_duration_since(day_record.date).num_days() >= 6 {
+        DayActivityFile::open(path).and_then(|act_file| {
+            if Utc::now().signed_duration_since(act_file.date).num_days() >= 6 {
                 // Do not return record if older than 6 days
                 None
             } else {
-                Some(day_record)
+                Some(act_file)
             }
         })
     }
 
-    pub fn save(day_record: &DayRecord) {
+    pub fn save(activity: DayActivity) {
         let path = Self::path_activity_today();
-        std::fs::write(
-            path,
-            serde_json::to_string_pretty(day_record).unwrap(),
-        ).unwrap();
+        let act_file = DayActivityFile {
+            date: Utc::now(),
+            activity,
+        };
+        act_file.save(path);
     }
 }
