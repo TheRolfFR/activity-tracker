@@ -5,10 +5,9 @@ use serde::{self, Deserialize, Serialize};
 
 use crate::data::FIVE_MINUTES;
 use crate::data::measure::MeasureCount;
-use crate::data::records::DayRecord;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Copy)]
-pub struct DayActivityStat {
+pub struct DayActivityPeriod {
     pub from: NaiveTime,
     pub to: NaiveTime,
     pub count: MeasureCount
@@ -16,8 +15,8 @@ pub struct DayActivityStat {
 
 #[derive(Debug, Clone, Default)]
 pub struct DurationStats {
-    pub duration: TimeDelta,
-    pub active_duration: TimeDelta
+    duration: TimeDelta,
+    active_duration: TimeDelta
 }
 
 impl AddAssign for DurationStats {

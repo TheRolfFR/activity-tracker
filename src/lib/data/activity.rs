@@ -1,22 +1,19 @@
 use serde::{Deserialize, Serialize};
 use serde_big_array::BigArray;
 
-use crate::data::{measure::MeasureCount, records::{DayRecord, Record}};
+use crate::data::measure::MeasureCount;
 
 pub type Adjusted = i32;
 
 #[derive(Debug, Default, Copy, Clone, Serialize, Deserialize)]
+/// Smallest unit of data stored with clicks keypresses for this minute
 pub struct MinuteActivity {
     pub clicks: MeasureCount,
     pub inputs: MeasureCount,
 }
 
-pub struct ActivityRate {
-    pub clicks_per_minute: f64,
-    pub inputs_per_minute: f64,
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
+/// Larger unit of data compiling all 60 minutes activities
 pub struct HourActivity(
     #[serde(with = "BigArray")]
     pub [MinuteActivity; 60]
@@ -34,6 +31,7 @@ impl HourActivity {
         if val > 0 { (acc.0 + val, acc.1 + 1u32) } else { acc }
     }
 
+    /// Compute active activity rate for clicks and inputs per minute
     pub fn activity_rate(&self) -> (f64, f64) {
         let sums = self.0.iter().fold((
             (0u32, 0u32),
@@ -51,6 +49,7 @@ impl HourActivity {
 }
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
+/// Largest unit of data stored with all 24 hours of activity + manual adjustment
 pub struct DayActivity {
     #[serde(with = "BigArray")]
     hours: [HourActivity; 24],
@@ -58,6 +57,7 @@ pub struct DayActivity {
 }
 
 impl DayActivity {
+    /// Provides entire day active activity rate for clicks and inputs per minute
     pub fn activity_rate(&self) -> (f64, f64) {
         let sums = self.hours
             .iter()
@@ -84,14 +84,17 @@ impl DayActivity {
         (click_rate, input_rate)
     }
 
-    pub fn update_measure(&mut self, min_act: MinuteActivity, hour: usize, minute: usize) {
+    /// Main edit entry for activity data, we override the current hour-minute value
+    pub fn update_minute(&mut self, min_act: MinuteActivity, hour: usize, minute: usize) {
         self.hours[hour].0[minute] = min_act;
     }
 
+    /// Also we edit the adjusted time
     pub fn update_ajusted(&mut self, adj: Adjusted) {
         self.adjusted = adj;
     }
 
+    /// We can only get it there
     pub fn adjusted(&self) -> Adjusted {
         self.adjusted
     }
