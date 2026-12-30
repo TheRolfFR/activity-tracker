@@ -305,7 +305,7 @@ impl Window {
         let gradient_content = container(column![
                 top_bar,
                 container(column![
-                    main_header(dates::today(), dates::format_duration(&today_duration)),
+                    main_header(dates::today(), dates::format_duration(today_duration)),
                     app.activity_bar.view(),
                     app.activity_graphs.view(),
                 ].width(Fill))

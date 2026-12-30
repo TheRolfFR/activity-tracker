@@ -9,14 +9,14 @@ use iced::widget::{button::{self, Button}, text, image};
 use iced_core::{image::FilterMethod, text::LineHeight};
 
 use crate::Element;
-use crate::assets::fonts::REGULAR;
+use crate::assets::fonts::{REGULAR, SEMIBOLD};
 use crate::state::MainMessage;
 use crate::component::labelled_stat;
 use crate::dates;
 
 fn top_logo<'a>() -> Element<'a, MainMessage> {
     let image_icon = image("Images/icon.png").width(24).filter_method(FilterMethod::Linear);
-    let title = text("Activity\nTracker").size(14).color(Color::WHITE).font(REGULAR);
+    let title = text("Activity\nTracker").size(14).color(Color::WHITE).font(SEMIBOLD);
 
     row![
         image_icon,
@@ -24,8 +24,8 @@ fn top_logo<'a>() -> Element<'a, MainMessage> {
     ].spacing(10).align_y(Vertical::Center).into()
 }
 
-fn week_stats<'a>() -> Element<'a, MainMessage> {
-    let button_text = text("Week stats")
+fn week_stats<'a>(state: &ActivityState) -> Element<'a, MainMessage> {
+    let button_text = text("Stats")
         .size(12).color(Color::WHITE).font(REGULAR)
         .line_height(LineHeight::Absolute(21.into()))
         .center()
@@ -54,8 +54,10 @@ fn week_stats<'a>() -> Element<'a, MainMessage> {
         .width(Length::Fill)
         .height(21);
 
+    let week_dur = state.week_stats.duration;
+
     column![
-        labelled_stat::labbeled_stat("Week".into(), "XXhXX".into()),
+        labelled_stat::labbeled_stat("Semaine".into(), dates::format_duration(Some(week_dur))),
 
         Button::new(button_background_gradient).width(Length::Fill).style(|_, _| button::Style {
             background: Some(iced::Background::Color(Color::from_str("#2d2d2d").unwrap())),
@@ -73,7 +75,7 @@ fn week_stats<'a>() -> Element<'a, MainMessage> {
 pub (crate) fn left_bar<'a>(state: &ActivityState) -> Element<'a, MainMessage> {
     let weekdays = dates::weekdays();
     let wd_durs = state.week_days.clone().map(|opt_ds| opt_ds.map(|ds| ds.stats.duration_stats.duration));
-    let wd_durs_str = wd_durs.iter().map(dates::format_duration);
+    let wd_durs_str = wd_durs.into_iter().map(dates::format_duration);
 
     column![
         top_logo(),
@@ -87,6 +89,6 @@ pub (crate) fn left_bar<'a>(state: &ActivityState) -> Element<'a, MainMessage> {
 
         space::vertical(),
 
-        week_stats(),
+        week_stats(state),
     ].padding(12).into()
 }
