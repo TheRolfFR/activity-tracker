@@ -48,7 +48,6 @@ fn data_stream() -> impl Sipper<Never, MainMessage> {
             }
 
             if second_throttle.update() {
-                dbg!(&record);
                 record_schan.send(DataMessage::EventRecord(record)).expect("Failed to send record");
                 record = Record::default();
             }

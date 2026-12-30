@@ -10,9 +10,9 @@ pub struct DayState {
 
 #[derive(Debug, Clone)]
 pub struct ActivityState {
-    week_days: [Option<DayState>; 7],
-    week_stats: DurationStats,
-    last_dow: u32
+    pub week_days: [Option<DayState>; 7],
+    pub week_stats: DurationStats,
+    pub last_dow: u32
 }
 
 impl Default for ActivityState {

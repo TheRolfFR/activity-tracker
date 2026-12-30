@@ -1,5 +1,6 @@
 use std::str::FromStr;
 
+use activity_tracker_lib::data::state::ActivityState;
 use iced::{Radians, border};
 use iced::gradient::Linear;
 use iced::{Border, Color, Length, alignment::Vertical, border::Radius};
@@ -11,6 +12,7 @@ use crate::Element;
 use crate::assets::fonts::REGULAR;
 use crate::state::MainMessage;
 use crate::component::labelled_stat;
+use crate::dates;
 
 fn top_logo<'a>() -> Element<'a, MainMessage> {
     let image_icon = image("Images/icon.png").width(24).filter_method(FilterMethod::Linear);
@@ -68,14 +70,18 @@ fn week_stats<'a>() -> Element<'a, MainMessage> {
     ].spacing(6).into()
 }
 
-pub (crate) fn left_bar<'a>() -> Element<'a, MainMessage> {
+pub (crate) fn left_bar<'a>(state: &ActivityState) -> Element<'a, MainMessage> {
+    let weekdays = dates::weekdays();
+    let wd_durs = state.week_days.clone().map(|opt_ds| opt_ds.map(|ds| ds.stats.duration_stats.duration));
+    let wd_durs_str = wd_durs.iter().map(dates::format_duration);
+
     column![
         top_logo(),
         space::Space::new().height(20),
 
         Column::with_children(
-            (1..=5).map(|i| {
-                labelled_stat::labbeled_stat(format!("Day {}", i), "XhXX".into()).into()
+            weekdays.into_iter().zip(wd_durs_str).map(|(wd,dur)| {
+                labelled_stat::labbeled_stat(wd, dur).into()
             })
         ).spacing(6),
 

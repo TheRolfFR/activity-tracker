@@ -39,6 +39,8 @@ image = "0.25.10"
 plotters-iced2 = "0.14.0"
 plotters = "0.3.7"
 sorted-vec = "0.8.10"
+icu = "2.4.0"
+sys-locale = "0.3.2"
 
 [[bin]]
 name = "activity-tracker-app"

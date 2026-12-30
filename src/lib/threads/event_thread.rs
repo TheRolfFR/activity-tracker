@@ -14,11 +14,11 @@ where T: Fn(EventType) + 'static {
             MouseMove { x: _, y: _ } |
             Wheel { delta_x: _, delta_y: _ } => Some(event),
             KeyPress(_) => {
-                callback(EventType::Click);
+                callback(EventType::Input);
                 Some(event)
             },
             ButtonPress(_) => {
-                callback(EventType::Input);
+                callback(EventType::Click);
                 Some(event)
             }
         }

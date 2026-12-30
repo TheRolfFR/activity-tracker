@@ -17,6 +17,7 @@ use iced_fluent_theme::{
 };
 
 mod component;
+mod dates;
 mod islands;
 mod window_controls;
 mod key_events;
@@ -78,6 +79,7 @@ fn main() -> iced::Result {
 struct MyApp {
     windows: BTreeMap<window::Id, Window>,
     activity_bar: ActivityBar,
+    state: ActivityState,
     pub activity_graphs: ActivityGraphs,
 }
 
@@ -120,6 +122,7 @@ impl MyApp {
             Self {
                 windows: BTreeMap::new(),
                 activity_graphs,
+                state: ActivityState::default(),
                 activity_bar: ActivityBar::new(),
             },
             Task::batch([
@@ -229,6 +232,7 @@ impl MyApp {
                     },
                     None => (vec![], vec![])
                 };
+                self.state = day_state;
 
                 self.activity_graphs.click_activity.set(click_samples.clone());
                 self.activity_graphs.input_activity.set(input_samples.clone());
@@ -297,10 +301,11 @@ impl Window {
             .width(Fill)
             .content_fit(iced::ContentFit::Fill);
 
+        let today_duration = app.state.today().map(|ds| ds.stats.duration_stats.duration);
         let gradient_content = container(column![
                 top_bar,
                 container(column![
-                    main_header("Friday, April 26", "7h32"),
+                    main_header(dates::today(), dates::format_duration(&today_duration)),
                     app.activity_bar.view(),
                     app.activity_graphs.view(),
                 ].width(Fill))
@@ -322,7 +327,7 @@ impl Window {
 
         let gradient_container = stack!(gradient, gradient_content);
 
-        let black_column = container(crate::islands::left_bar::left_bar())
+        let black_column = container(crate::islands::left_bar::left_bar(&app.state))
             .style(|_| container::Style {
                 background: Some(Background::Color(Color::BLACK)),
                 ..Default::default()
