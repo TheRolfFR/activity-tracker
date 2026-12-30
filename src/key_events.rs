@@ -3,7 +3,7 @@ use std::{thread, time::Duration};
 use std::sync::mpsc::channel;
 
 use activity_tracker_lib::data::ONE_SECOND;
-use activity_tracker_lib::data::records::Record;
+use activity_tracker_lib::data::activity::MinuteActivity;
 use activity_tracker_lib::data::state::ActivityState;
 use activity_tracker_lib::throttle::Throttle;
 use iced::{task::{Never, Sipper, sipper}, Subscription};
@@ -14,7 +14,8 @@ use crate::state::MainMessage;
 fn data_stream() -> impl Sipper<Never, MainMessage> {
 
     let (evt_schan, rs_rchan) = channel::<EventType>();
-    let mut record = Record::default();
+    let mut min_act = MinuteActivity::default();
+    let mut time = ActivityState::time();
     let mut second_throttle = Throttle::new(ONE_SECOND, 1);
 
     let (record_schan, record_rchan) = channel::<DataMessage>();
@@ -42,14 +43,15 @@ fn data_stream() -> impl Sipper<Never, MainMessage> {
 
             if let Ok(evt) = rs_rchan.try_recv() {
                 match evt {
-                    EventType::Click => record.clicks = record.clicks.saturating_add(1),
-                    EventType::Input => record.inputs = record.inputs.saturating_add(1),
+                    EventType::Click => min_act.clicks = min_act.clicks.saturating_add(1),
+                    EventType::Input => min_act.inputs = min_act.inputs.saturating_add(1),
                 };
             }
 
             if second_throttle.update() {
-                record_schan.send(DataMessage::EventRecord(record)).expect("Failed to send record");
-                record = Record::default();
+                record_schan.send(DataMessage::EventRecord((min_act, time))).expect("Failed to send record");
+                min_act = Default::default();
+                time = ActivityState::time();
             }
         }
     })

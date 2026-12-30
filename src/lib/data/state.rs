@@ -1,4 +1,4 @@
-use chrono::{Datelike, Local, Timelike};
+use chrono::{Datelike, Local, NaiveTime, Timelike};
 
 use crate::data::activity::DayActivity;
 use crate::data::measure::MeasureDate;
@@ -30,8 +30,12 @@ impl ActivityState {
         Local::now().to_utc()
     }
 
+    pub fn time() -> NaiveTime {
+        Self::date().time().with_second(0).unwrap()
+    }
+
     pub fn hour_minute() -> (u32, u32) {
-        let time = Self::date().time().with_second(0).unwrap();
+        let time = Self::time();
         (time.hour(), time.minute())
     }
 

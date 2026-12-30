@@ -7,7 +7,7 @@ use crate::data::activity::DayActivity;
 use crate::data::file::DayActivityFile;
 
 /// All activities loaded
-struct WeekStorage;
+pub(crate) struct WeekStorage;
 
 impl WeekStorage {
     fn today_index() -> u32 {
