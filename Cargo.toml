@@ -41,6 +41,7 @@ plotters = "0.3.7"
 sorted-vec = "0.8.10"
 icu = "2.4.0"
 sys-locale = "0.3.2"
+serde-big-array = "0.5.1"
 
 [[bin]]
 name = "activity-tracker-app"

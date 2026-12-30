@@ -2,10 +2,9 @@ use std::sync::mpsc::{Receiver, Sender};
 
 use log::error;
 
-use crate::data::records::DayRecord;
 use crate::data::state::ActivityState;
-use crate::data::{ONE_MINUTE, ONE_SECOND, records::Record};
-use crate::{storage::DayRecordFile, throttle::Throttle};
+use crate::data::{ONE_MINUTE, ONE_SECOND};
+use crate::throttle::Throttle;
 
 pub enum DataMessage {
     EventRecord(Record),
@@ -13,6 +12,7 @@ pub enum DataMessage {
 }
 
 pub fn data_thread(evt_rchan: Receiver<DataMessage>, evt_schan: Sender<ActivityState>) -> ! {
+    let all_activities =
     let mut state = ActivityState::default();
 
     // once per minute

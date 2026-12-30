@@ -11,8 +11,8 @@ use crate::data::activity::DayActivity;
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct DayActivityFile {
-    date: DateTime<Utc>,
-    activity: DayActivity,
+    pub date: DateTime<Utc>,
+    pub activity: DayActivity,
 }
 
 impl DayActivityFile {

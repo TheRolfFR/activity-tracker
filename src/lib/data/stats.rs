@@ -1,16 +1,11 @@
-use std::collections::HashMap;
-use std::ops::{AddAssign, SubAssign};
 use chrono::{NaiveTime, TimeDelta};
-use serde::{self, Deserialize, Serialize};
 
 use crate::data::FIVE_MINUTES;
-use crate::data::measure::MeasureCount;
 
-#[derive(Debug, Clone, Serialize, Deserialize, Copy)]
-pub struct DayActivityPeriod {
+#[derive(Debug, Clone, Copy)]
+pub struct DayActivityDuration {
     pub from: NaiveTime,
     pub to: NaiveTime,
-    pub count: MeasureCount
 }
 
 #[derive(Debug, Clone, Default)]
@@ -19,24 +14,10 @@ pub struct DurationStats {
     active_duration: TimeDelta
 }
 
-impl AddAssign for DurationStats {
-    fn add_assign(&mut self, other: Self) {
-        self.duration = self.duration + other.duration;
-        self.active_duration = self.active_duration + other.active_duration;
-    }
-}
-
-impl SubAssign for DurationStats {
-    fn sub_assign(&mut self, other: Self) {
-        self.duration = self.duration - other.duration;
-        self.active_duration = self.active_duration - other.active_duration;
-    }
-}
-
 #[derive(Debug, Clone)]
 pub struct DayStats {
-    pub activities: Vec<DayActivityStat>,
-    pub last_activity: Option<DayActivityStat>,
+    pub activities: Vec<DayActivityDuration>,
+    pub last_activity: Option<DayActivityDuration>,
     pub duration_stats: DurationStats
 }
 
@@ -51,47 +32,6 @@ impl Default for DayStats {
 }
 
 impl DayStats {
-    pub(crate) fn update(&mut self, time: NaiveTime, count: MeasureCount) -> (DurationStats, DurationStats) {
-        let before = self.duration_stats.clone();
-
-        match self.last_activity.as_mut() {
-            Some(last_act) if (time - last_act.to) >= FIVE_MINUTES => {
-                self.activities.push(*last_act);
-                self.duration_stats.active_duration += last_act.to - last_act.from;
-
-                // Replace last activity
-                *last_act = DayActivityStat {
-                    from: time,
-                    to: time,
-                    count
-                };
-            },
-            None => {
-                // No active_duration change
-                // Create last activity
-                self.last_activity = Some(DayActivityStat {
-                    from: time,
-                    to: time,
-                    count
-                });
-            }
-            Some(last_act) => {
-                // retrieve previous last activity duration
-                self.duration_stats.active_duration -= last_act.to - last_act.from;
-
-                last_act.to = time;
-                last_act.count += count;
-
-                // Add last activity duration
-                self.duration_stats.active_duration += last_act.to - last_act.from;
-            }
-        }
-
-        self.duration_stats.active_duration = self.update_duration();
-
-        (before, self.duration_stats.clone())
-    }
-
     fn update_duration(&self) -> TimeDelta {
         if self.last_activity.is_none() {
             return TimeDelta::zero();
@@ -115,29 +55,40 @@ impl DayStats {
 
         morning_duration + afternoon_duration
     }
-}
 
-impl From<&DayRecord> for DayStats {
-    fn from(day_record: & DayRecord) -> Self {
-        let clicks = &day_record.clicks;
-        let inputs = &day_record.inputs;
+    pub(crate) fn update(&mut self, time: NaiveTime) -> DurationStats {
+        match self.last_activity.as_mut() {
+            Some(last_act) if (time - last_act.to) >= FIVE_MINUTES => {
+                self.activities.push(*last_act);
+                self.duration_stats.active_duration += last_act.to - last_act.from;
 
-        // get all timestamps
-        let mut measures: HashMap<NaiveTime, MeasureCount> = HashMap::new();
+                // Replace last activity
+                *last_act = DayActivityDuration {
+                    from: time,
+                    to: time,
+                };
+            },
+            None => {
+                // No active_duration change
+                // Create last activity
+                self.last_activity = Some(DayActivityDuration {
+                    from: time,
+                    to: time,
+                });
+            }
+            Some(last_act) => {
+                // retrieve previous last activity duration
+                self.duration_stats.active_duration -= last_act.to - last_act.from;
 
-        //* count clicks
-        for measure in clicks.iter().chain(inputs.iter()) {
-            *measures.entry(measure.time).or_insert(0) += measure.count;
+                last_act.to = time;
+
+                // Add last activity duration
+                self.duration_stats.active_duration += last_act.to - last_act.from;
+            }
         }
 
-        let mut measures_dates: Vec::<_> = measures.into_iter().collect();
-        measures_dates.sort_by_key(|m| m.0);
+        self.duration_stats.active_duration = self.update_duration();
 
-        let mut day_stat = DayStats::default();
-        for md in measures_dates {
-            day_stat.update(md.0, md.1);
-        }
-
-        day_stat
+        self.duration_stats.clone()
     }
 }

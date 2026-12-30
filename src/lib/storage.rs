@@ -20,7 +20,7 @@ impl WeekStorage {
         Self::path_activity_day(Self::today_index())
     }
 
-    pub fn load_activity_day(day: u32) -> Option<DayActivityFile> {
+    pub fn load_activity_day(day: u32) -> Option<DayActivity> {
         let path = Self::path_activity_day(day);
 
         DayActivityFile::open(path).and_then(|act_file| {
@@ -28,7 +28,7 @@ impl WeekStorage {
                 // Do not return record if older than 6 days
                 None
             } else {
-                Some(act_file)
+                Some(act_file.activity)
             }
         })
     }
