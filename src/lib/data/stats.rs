@@ -1,3 +1,5 @@
+use std::ops::AddAssign;
+
 use chrono::{NaiveTime, TimeDelta};
 
 use crate::data::FIVE_MINUTES;
@@ -8,10 +10,19 @@ pub struct DayActivityDuration {
     pub to: NaiveTime,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Copy, PartialEq)]
 pub struct DurationStats {
-    duration: TimeDelta,
-    active_duration: TimeDelta
+    pub duration: TimeDelta,
+    pub active_duration: TimeDelta
+}
+
+impl AddAssign for DurationStats {
+    fn add_assign(&mut self, rhs: Self) {
+        *self = Self {
+            duration: self.duration + rhs.duration,
+            active_duration: self.active_duration + rhs.active_duration,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]

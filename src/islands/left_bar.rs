@@ -54,7 +54,7 @@ fn week_stats<'a>(state: &ActivityState) -> Element<'a, MainMessage> {
         .width(Length::Fill)
         .height(21);
 
-    let week_dur = state.week_stats.duration;
+    let week_dur = state.week_duration().duration;
 
     column![
         labelled_stat::labbeled_stat("Semaine".into(), dates::format_duration(Some(week_dur))),

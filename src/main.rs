@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use activity_tracker_lib::data::state::ActivityState;
+use chrono::NaiveTime;
 use iced::widget::svg::{Handle, Svg};
 use iced::widget::{center, column, container, mouse_area, operation, row, space, stack};
 #[cfg(target_os = "windows")]
@@ -216,23 +217,37 @@ impl MyApp {
             MainMessage::ActivityData(_, _) => {
                 Task::none()
             },
-            MainMessage::Payload(day_state) => {
-                let (click_samples, input_samples) = match day_state.today() {
+            MainMessage::Payload(act_state) => {
+                let (click_samples, input_samples) = match act_state.today() {
                     Some(today_state) => {
                         let today = ActivityState::date();
 
-                        let click_activity = today_state.activity.clicks.iter().map(|m| {
-                            (today.with_time(m.time).unwrap(), m.count)
-                        }).collect();
-                        let input_activity = today_state.activity.inputs.iter().map(|m| {
-                            (today.with_time(m.time).unwrap(), m.count)
-                        }).collect();
+                        let sensor_samples = today_state.activity
+                            .iter()
+                            .filter(|(_,_,c,i)| *c > 0 || *i > 0)
+                            .fold((vec![], vec![]), |(mut click_vec, mut input_vec), (h,m,c,i)| {
+                                if c > 0 {
+                                    click_vec.push((
+                                        today.with_time(
+                                            NaiveTime::from_hms_opt(h as u32, m as u32, 0).unwrap()
+                                        ).unwrap(), c
+                                    ))
+                                }
+                                if i > 0 {
+                                    input_vec.push((
+                                        today.with_time(
+                                            NaiveTime::from_hms_opt(h as u32, m as u32, 0).unwrap()
+                                        ).unwrap(), c
+                                    ))
+                                }
+                                (click_vec, input_vec)
+                            });
 
-                        (click_activity, input_activity)
+                        sensor_samples
                     },
                     None => (vec![], vec![])
                 };
-                self.state = day_state;
+                self.state = act_state;
 
                 self.activity_graphs.click_activity.set(click_samples.clone());
                 self.activity_graphs.input_activity.set(input_samples.clone());

@@ -48,6 +48,11 @@ impl HourActivity {
     }
 }
 
+pub struct DayActivityIter<'a> {
+    day: &'a DayActivity,
+    index: usize,
+}
+
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 /// Largest unit of data stored with all 24 hours of activity + manual adjustment
 pub struct DayActivity {
@@ -98,4 +103,32 @@ impl DayActivity {
     pub fn adjusted(&self) -> Adjusted {
         self.adjusted
     }
+
+    pub fn iter(&self) -> DayActivityIter<'_> {
+        DayActivityIter { day: self, index: 0 }
+    }
 }
+
+impl Iterator for DayActivityIter<'_> {
+    type Item = (usize, usize, MeasureCount, MeasureCount);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.index >= 24 * 60 {
+            return None;
+        }
+
+        let hour = self.index / 60;
+        let minute = self.index % 60;
+        self.index += 1;
+
+        let activity = &self.day.hours[hour].0[minute];
+        Some((hour, minute, activity.clicks, activity.inputs))
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let remaining = 24 * 60 - self.index;
+        (remaining, Some(remaining))
+    }
+}
+
+impl ExactSizeIterator for DayActivityIter<'_> {}

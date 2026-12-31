@@ -2,7 +2,7 @@ use chrono::{Datelike, Local, NaiveTime, Timelike};
 
 use crate::data::activity::DayActivity;
 use crate::data::measure::MeasureDate;
-use crate::data::stats::DayStats;
+use crate::data::stats::{DayStats, DurationStats};
 
 #[derive(Debug, Default, Clone)]
 pub struct DayState {
@@ -75,5 +75,18 @@ impl ActivityState {
     pub fn today(&self) -> Option<&DayState> {
         let today_dow = Self::today_index();
         self.week_days[today_dow as usize].as_ref()
+    }
+
+    pub fn week_duration(&self) -> DurationStats {
+        let mut final_duraton = DurationStats::default();
+
+        for opt_day in self.week_days.iter() {
+            if let Some(day) = opt_day {
+                let day_duration = day.stats.duration_stats;
+                final_duraton += day_duration;
+            }
+        }
+
+        final_duraton
     }
 }
