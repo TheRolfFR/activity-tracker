@@ -38,7 +38,7 @@ fn data_stream() -> impl Sipper<Never, MainMessage> {
             interval.tick().await;
 
             if let Ok(act_state) =  state_rchan.try_recv() {
-                output.send(MainMessage::Payload(act_state)).await;
+                // output.send(MainMessage::Payload(act_state)).await;
             }
 
             if let Ok(evt) = rs_rchan.try_recv() {

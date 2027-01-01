@@ -46,7 +46,7 @@ fn tray_stream() -> impl Sipper<Never, MainMessage> {
             }
             while let Ok(event) = icon_receiver.try_recv() {
                 match event {
-                    TrayIconEvent::Click { id: _, position: _, rect: _, button: MouseButton::Left, button_state: MouseButtonState::Up  } => {
+                    TrayIconEvent::Click { activation_token: _, id: _, position: _, rect: _, button: MouseButton::Left, button_state: MouseButtonState::Up  } => {
                         output.send(MainMessage::TrayIconClick).await;
                     },
                     _ => {}

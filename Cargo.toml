@@ -20,12 +20,12 @@ path = "src/lib/lib.rs"
 # BACKEND
 rdev = { version = "0.5.3", features = ["unstable_grab"] } # Listen to inputs
 ## Serialize / deserialize
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
-chrono = { version = "0.4.45", features = ["serde"] }
-serde_with = "3.24.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.158"
+chrono = { version = "0.4.46", features = ["serde"] }
+serde_with = "3.25.0"
 ## logging
-log = "0.4.34"
+log = "0.4.35"
 simple-logging = "2.0.2"
 
 # GUI
@@ -33,8 +33,8 @@ iced = { version = "0.14.0", features = ["tokio", "sipper", "image", "advanced",
 iced_core = "0.14.0"
 iced-fluent-theme = { version = "0.1.0", features = ["svg"] }
 ## Tray icon with menu
-tokio = { version = "1.53.2", features = ["time"] }
-tray-icon = { version = "0.26.1", features = ["ksni"] }
+tokio = { version = "1.55.1", features = ["time"] }
+tray-icon = { version = "0.29.0", features = ["ksni"] }
 image = "0.25.10"
 plotters-iced2 = "0.14.0"
 plotters = "0.3.7"

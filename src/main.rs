@@ -1,21 +1,15 @@
 use std::collections::BTreeMap;
-
-use activity_tracker_lib::data::state::ActivityState;
-use chrono::NaiveTime;
-use iced::widget::svg::{Handle, Svg};
-use iced::widget::{center, column, container, mouse_area, operation, row, space, stack};
-#[cfg(target_os = "windows")]
-use iced::window::settings::platform::CornerPreference;
-#[cfg(target_os = "windows")]
-use iced::window::settings::PlatformSpecific;
-use iced::{Background, Color, alignment, window};
-use iced::{Fill, Shrink, Size, Subscription, Task, Vector};
 use std::sync::LazyLock;
 
-use iced_fluent_theme::{
-    font::{self},
-    BrandVariants, Theme,
-};
+use chrono::TimeDelta;
+use iced::widget::svg::{Handle, Svg};
+use iced::widget::{center, column, container, mouse_area, operation, row, space, stack};
+use iced::{Background, Color, alignment, window};
+use iced::{Fill, Shrink, Size, Subscription, Task, Vector};
+#[cfg(target_os = "windows")]
+use iced::window::settings::platform::CornerPreference;
+use iced_fluent_theme::{BrandVariants, Theme, font};
+
 
 mod component;
 mod dates;
@@ -27,17 +21,18 @@ mod tray;
 
 mod assets;
 
+use activity_tracker_lib::data::state::ActivityState;
+
 use crate::assets::{fonts::*, images::*};
 
-use crate::islands::activity_bar::ActivityBar;
-use crate::state::MainMessage;
-
-use crate::key_events::data_subscription;
-use crate::tray::{tray_icon, tray_subscription};
 use crate::window_controls::WindowControls;
 
+use crate::islands::activity_bar::ActivityBar;
 use crate::islands::activity_graphs::ActivityGraphs;
 use crate::islands::header::main_header;
+
+use crate::tray::{tray_icon, tray_subscription};
+use crate::state::MainMessage;
 
 #[macro_export]
 macro_rules! handle {
@@ -68,7 +63,6 @@ fn main() -> iced::Result {
         .subscription(|state| Subscription::batch([
             state.subscription(),
             tray_subscription(),
-            data_subscription()
         ]))
         .settings(settings)
         .title(MyApp::title)
@@ -79,19 +73,21 @@ fn main() -> iced::Result {
 
 struct MyApp {
     windows: BTreeMap<window::Id, Window>,
-    activity_bar: ActivityBar,
+    activity_graphs: ActivityGraphs,
     state: ActivityState,
-    pub activity_graphs: ActivityGraphs,
+    pub activity_bar: ActivityBar,
 }
 
 #[derive(Debug)]
 struct Window {
     title: String,
-    current_scale: f32,
+    current_scale: f32
 }
 
 impl MyApp {
     fn new() -> (Self, Task<MainMessage>) {
+        println!("new start");
+
         let segoe_ui_regular_task = iced::font::load(SEGOE_UI_REGULAR);
         let segoe_ui_light_task = iced::font::load(SEGOE_UI_LIGHT);
         let segoe_ui_semibold_task = iced::font::load(SEGOE_UI_SEMI_BOLD);
@@ -114,12 +110,13 @@ impl MyApp {
                 corner_preference: CornerPreference::Round,
                 ..Default::default()
             },
+            visible: true,
             ..window::Settings::default()
         });
 
         let activity_graphs = ActivityGraphs::new();
 
-        (
+        let res = (
             Self {
                 windows: BTreeMap::new(),
                 activity_graphs,
@@ -133,7 +130,9 @@ impl MyApp {
                 segoe_ui_bold_task.map(MainMessage::FontLoaded),
                 open.map(MainMessage::WindowOpened),
             ]),
-        )
+        );
+        println!("new end");
+        res
     }
 
     fn remove_window(&mut self, id: window::Id) -> Task<MainMessage> {
@@ -147,7 +146,9 @@ impl MyApp {
     }
 
     fn update(&mut self, message: MainMessage) -> Task<MainMessage> {
-        match message {
+        println!("Update start");
+        let res = match message {
+
             MainMessage::OpenWindow => {
                 let Some(last_window) = self.windows.keys().last() else {
                     return Task::none();
@@ -217,47 +218,9 @@ impl MyApp {
             MainMessage::ActivityData(_, _) => {
                 Task::none()
             },
-            MainMessage::Payload(act_state) => {
-                let (click_samples, input_samples) = match act_state.today() {
-                    Some(today_state) => {
-                        let today = ActivityState::date();
-
-                        let sensor_samples = today_state.activity
-                            .iter()
-                            .filter(|(_,_,c,i)| *c > 0 || *i > 0)
-                            .fold((vec![], vec![]), |(mut click_vec, mut input_vec), (h,m,c,i)| {
-                                if c > 0 {
-                                    click_vec.push((
-                                        today.with_time(
-                                            NaiveTime::from_hms_opt(h as u32, m as u32, 0).unwrap()
-                                        ).unwrap(), c
-                                    ))
-                                }
-                                if i > 0 {
-                                    input_vec.push((
-                                        today.with_time(
-                                            NaiveTime::from_hms_opt(h as u32, m as u32, 0).unwrap()
-                                        ).unwrap(), c
-                                    ))
-                                }
-                                (click_vec, input_vec)
-                            });
-
-                        sensor_samples
-                    },
-                    None => (vec![], vec![])
-                };
-                self.state = act_state;
-
-                self.activity_graphs.click_activity.set(click_samples.clone());
-                self.activity_graphs.input_activity.set(input_samples.clone());
-                self.activity_bar.set(
-                    [click_samples, input_samples].concat()
-                );
-                // dbg!(day_state);
-                Task::none()
-            }
-        }
+        };
+        println!("Update stop");
+        res
     }
 
     fn view(&self, window_id: window::Id) -> Element<'_, MainMessage> {
@@ -316,7 +279,8 @@ impl Window {
             .width(Fill)
             .content_fit(iced::ContentFit::Fill);
 
-        let today_duration = app.state.today().map(|ds| ds.stats.duration_stats.duration);
+        // let today_duration = app.state.today().map(|ds| ds.stats.duration_stats.duration);
+        let today_duration = Some(TimeDelta::hours(1));
         let gradient_content = container(column![
                 top_bar,
                 container(column![

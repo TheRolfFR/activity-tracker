@@ -28,6 +28,6 @@ pub enum MainMessage {
     // Load task
     FontLoaded(Result<(), iced::font::Error>),
 
-    // Main data
-    Payload(ActivityState)
+    // // Main data
+    // Payload(ActivityState)
 }
